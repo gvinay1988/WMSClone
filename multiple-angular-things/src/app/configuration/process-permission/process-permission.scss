@@ -1,0 +1,129 @@
+.process-permission-page {
+  padding: 28px;
+}
+
+.page-heading {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.page-heading p:last-child {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.permission-panel {
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.role-picker {
+  display: grid;
+  grid-template-columns: 90px minmax(220px, 360px);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.role-picker label {
+  color: #334155;
+  font-weight: 600;
+}
+
+.permission-table-scroll {
+  overflow-x: auto;
+}
+
+.permission-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.permission-table th,
+.permission-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.permission-table th:first-child {
+  width: 44%;
+  text-align: left;
+}
+
+.permission-table thead th {
+  color: #334155;
+  background: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.permission-table tbody th {
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.permission-table .form-check-input {
+  float: none;
+  margin: 0;
+}
+
+.empty-state {
+  padding: 14px 0;
+  color: #64748b;
+}
+
+.panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.status-message {
+  margin: 0;
+  color: #15803d;
+}
+
+.status-message.error {
+  color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .process-permission-page {
+    padding: 18px 12px;
+  }
+
+  .permission-panel {
+    padding: 16px;
+  }
+
+  .role-picker {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .panel-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

@@ -53,6 +53,12 @@ export class HttpService {
         if (httpReq.type === 'GET') {
             return this.getMethod(httpReq);
         }
+        if (httpReq.type === 'PUT') {
+            return this.putMethod(httpReq);
+        }
+        if (httpReq.type === 'DELETE') {
+            return this.deleteMethod(httpReq);
+        }
         return throwError(() =>
             new Error(`Unsupported HTTP method: ${httpReq.type}`)
         );
@@ -97,6 +103,33 @@ export class HttpService {
             'Authorization': `Bearer ${this.getAccessToken()}`,
             'Content-Type': this.CONTENT_APPLICATION_JSON
         });
+    }
+
+    putMethod(httpReq: HttpReq): Observable<any> {
+        const url = environment.apiUrl + (httpReq.url || '');
+        return this.http.put(
+            url,
+            httpReq.body,
+            {
+                headers: this.getHeaders(httpReq)
+            }
+        ).pipe(
+            map((resp: any) => resp),
+            catchError((error) => throwError(() => error))
+        );
+    }
+
+    deleteMethod(httpReq: HttpReq): Observable<any> {
+        const url = environment.apiUrl + (httpReq.url || '');
+        return this.http.delete(
+            url,
+            {
+                headers: this.getHeaders(httpReq)
+            }
+        ).pipe(
+            map((resp: any) => resp),
+            catchError((error) => throwError(() => error))
+        );
     }
 
  getAccessToken(): string | null {

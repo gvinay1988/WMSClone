@@ -27,6 +27,11 @@ from productCategoryGroup import (
 from customerMaster import customer_master_bp, initialize_customer_master
 from warehouse import warehouse_master_bp, initialize_warehouse_master
 from organization import organization_master_bp, initialize_organization_master
+from processPermission import (
+    initialize_process_permissions,
+    process_permission_bp,
+)
+from headerMenu import header_menu_bp, initialize_header_menu
 
 app = Flask(__name__)
 
@@ -84,6 +89,8 @@ initialize_product_category_group()
 initialize_customer_master()
 initialize_warehouse_master()
 initialize_organization_master()
+initialize_process_permissions()
+initialize_header_menu()
 
 app.register_blueprint(supplier_bp)
 app.register_blueprint(user_configuration_bp)
@@ -99,6 +106,8 @@ app.register_blueprint(product_category_group_bp)
 app.register_blueprint(customer_master_bp)
 app.register_blueprint(warehouse_master_bp)
 app.register_blueprint(organization_master_bp)
+app.register_blueprint(process_permission_bp)
+app.register_blueprint(header_menu_bp)
 
 
 def create_access_token(subject: str, role: str) -> str:

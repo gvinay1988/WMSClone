@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quick Steps: Add a Header Menu</title>
+    <style>
+      body { max-width: 850px; margin: 2rem auto; padding: 0 1.25rem 3rem; color: #202124; font: 16px/1.6 Arial, sans-serif; }
+      li { margin: 0.6rem 0; }
+      pre { overflow-x: auto; padding: 1rem; background: #f3f5f7; border-radius: 6px; }
+      code { font-family: Consolas, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Quick Steps: Add a Header Menu</h1>
+    <ul>
+      <li><strong>For a new page:</strong> create the Angular page/component, then register its path in <code>src/app/app.routes.ts</code>. Use the exact path in the menu's <code>route</code>.</li>
+      <li><strong>For an existing page:</strong> skip the route change and copy the route from <code>src/app/app.routes.ts</code>.</li>
+      <li>Connect to the MySQL database configured by the backend's <code>MYSQL_DATABASE</code> setting (default: <code>employee_db</code>).</li>
+      <li>In MySQL, add a top-level clickable item to <code>header_menu</code>:
+        <pre><code>INSERT INTO header_menu
+    (menu_name, route, parent_id, menu_order, placement, is_active)
+VALUES
+    ('Inventory Reports', '/reports/inventory', NULL, 20, 'main', 1);</code></pre>
+      </li>
+      <li>To put it under an existing heading, find that heading's ID and use the ID as <code>parent_id</code>:
+        <pre><code>SELECT id FROM header_menu WHERE menu_name = 'Masters';
+
+INSERT INTO header_menu
+    (menu_name, route, parent_id, menu_order, placement, is_active)
+VALUES
+    ('Inventory Reports', '/reports/inventory', 15, 13, 'more', 1);</code></pre>
+        Replace <code>15</code> with the ID returned by the query.
+      </li>
+      <li>For a heading/dropdown, insert it with <code>route = NULL</code>, then insert each child with that heading's ID as <code>parent_id</code>.</li>
+      <li>Use <code>menu_order</code> to position the item. Use <code>placement = 'main'</code> for a top-level main-header item or <code>'more'</code> for a top-level More item.</li>
+      <li>Do not add normal menu names to <code>src/app/Core/layout/header/header.html</code>. That template renders the dynamic API data.</li>
+      <li>Verify the row in MySQL, sign in, and refresh. The header requests menus through <code>POST /headerMenu/services/fetchHeaderMenu</code>; its backend code is in <code>backend/headerMenu.py</code>.</li>
+      <li>See <a href="menuHeader.html">menuHeader.html</a> for field details and additional SQL examples.</li>
+    </ul>
+  </body>
+</html>

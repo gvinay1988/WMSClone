@@ -128,7 +128,6 @@
       <button type="button" class="btn btn-sm btn-secondary" (click)="clearForm()">Clear</button>
     </div>
   </form>
-
   <section class="panel customer-list-panel">
     <div class="panel-heading">
       <div>
@@ -161,7 +160,7 @@
     </div>
 
     <div class="address-table-scroll">
-      <p-table #customerTable class="address-table" [value]="filteredCustomers" [paginator]="true"
+      <p-table #customerTable [value]="customerList" class="address-table"  [paginator]="true"
         [rows]="customerRows" paginatorPosition="bottom" paginatorStyleClass="customer-table-paginator"
         responsiveLayout="scroll">
         <ng-template pTemplate="header">
@@ -187,7 +186,8 @@
             <tr>
               <td *ngIf="i === 0" [attr.rowspan]="customer.addresses?.length || 1">
                 <button type="button" class="customer-serial-number"
-                  (click)="edit(customer)" [attr.aria-label]="'Edit ' + customer.customerName">
+                  (click)="edit(customer)"
+                  [attr.aria-label]="'Edit ' + customer.customerName">
                   {{ (customerTable.first ?? 0) + rowIndex + 1 }}
                 </button>
               </td>
@@ -217,19 +217,14 @@
               <td *ngIf="i === 0" [attr.rowspan]="customer.addresses?.length || 1" class="text-nowrap text-center">
                 <p-button class="customer-delete-button" icon="pi pi-trash" severity="danger"
                   [rounded]="true" [text]="true"
-                  (onClick)="confirmDelete(customer)" [ariaLabel]="'Delete ' + customer.customerName">
+                  (onClick)="confirmDelete(customer)"
+                  [ariaLabel]="'Delete ' + customer.customerName">
                 </p-button>
             </tr>
 
           </ng-container>
         </ng-template>
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td colspan="13" class="empty-message">
-              {{ customerList.length ? 'No customers match your search' : 'No customers found' }}
-            </td>
-          </tr>
-        </ng-template>
+
         <ng-template pTemplate="paginatorleft">
           <span class="customer-entries-slot">
             Showing {{ customerTable.totalRecords ? (customerTable.first ?? 0) + 1 : 0 }}

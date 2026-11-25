@@ -241,7 +241,8 @@
             <td>{{ supplier.city || '-' }}</td>
             <td class="text-nowrap text-center">
               <p-button class="supplier-delete-button" icon="pi pi-trash" severity="danger" [rounded]="true"
-                [text]="true" (onClick)="confirmDelete(supplier)" [ariaLabel]="'Delete ' + supplier.supplierName">
+                [text]="true" (onClick)="confirmDelete(supplier)"
+                [ariaLabel]="'Delete ' + supplier.supplierName">
               </p-button>
             </td>
           </tr>

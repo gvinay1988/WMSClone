@@ -5,3 +5,18 @@
   object-fit: contain;
   margin-top: 0.75rem;
 }
+
+.role-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.role-option {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #dbe3ec;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.875rem;
+}

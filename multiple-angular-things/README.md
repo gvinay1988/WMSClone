@@ -74,6 +74,47 @@ $env:MYSQL_DATABASE = "employee_db"
 python backend/app.py
 ```
 
+## Header menu configuration
+
+The header menu is loaded from the MySQL `header_menu` table by the backend endpoint
+`POST /headerMenu/services/fetchHeaderMenu`. The backend creates the table and inserts the
+current default menu structure the first time it starts with an empty table. Later database
+changes are returned by the endpoint and displayed in the header without adding Angular
+template entries.
+
+To add a visible top-level label, insert only its name:
+
+```sql
+INSERT INTO header_menu (menu_name)
+VALUES ('New Menu');
+```
+
+With only a name, the item appears in the main header and is not clickable. To make it open a
+page, provide an Angular route and optional icon:
+
+```sql
+INSERT INTO header_menu (menu_name, route, icon_class, menu_order)
+VALUES ('Inventory Reports', '/reports/inventory', 'pi pi-chart-bar', 20);
+```
+
+To add an item beneath an existing menu, set `parent_id` to the parent's `id`. For example:
+
+```sql
+SELECT id FROM header_menu
+WHERE menu_name = 'More' AND parent_id IS NULL;
+
+INSERT INTO header_menu (menu_name, route, parent_id, menu_order, placement)
+SELECT 'Inventory Reports', '/reports/inventory', id, 6, 'more'
+FROM header_menu
+WHERE menu_name = 'More' AND parent_id IS NULL;
+```
+
+`placement` is `main` for the left side of the header and `more` for the More menu.
+`menu_order` controls ordering among siblings.
+`is_active = 0` hides an item without deleting it. A route must also exist in Angular's
+`app.routes.ts`; adding a menu row does not create the page itself. Refresh the app after
+changing the table so the header fetches the latest rows.
+
 ## Server-side rendering
 
 The Angular app can also be served through its Node.js/Express SSR server on port `4000` by default. The Flask API remains a separate service.

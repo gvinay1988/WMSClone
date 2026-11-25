@@ -16,7 +16,8 @@
       <div class="form-field"><label for="status">Status *</label><select id="status" formControlName="status"><option>Active</option><option>Inactive</option></select></div>
       <div class="form-actions">
         <button type="button" class="btn btn-sm btn-secondary clear-button" (click)="clear()">Clear</button>
-        <button type="submit" class="btn btn-sm btn-primary save-button" [disabled]="saving">{{ saving ? 'Saving...' : editing ? 'Update Transporter' : 'Save Transporter' }}</button>
+        <button type="submit" class="btn btn-sm btn-primary save-button"
+          [disabled]="saving">{{ saving ? 'Saving...' : editing ? 'Update Transporter' : 'Save Transporter' }}</button>
       </div>
     </form>
   </section>
@@ -37,10 +38,12 @@
       <ng-template pTemplate="body" let-transporter let-rowIndex="rowIndex">
         <tr>
           <td class="serial-number-column">{{ rowIndex + 1 }}</td>
-          <td><button type="button" class="record-link" (click)="edit(transporter)">{{ transporter.transporterCode }}</button></td>
+          <td><button type="button" class="record-link"
+            (click)="edit(transporter)">{{ transporter.transporterCode }}</button></td>
           <td>{{ transporter.transporterName }}</td><td>{{ transporter.contactPerson || '—' }}</td><td>{{ transporter.email || '—' }}</td><td>{{ transporter.phone || '—' }}</td><td>{{ transporter.city || '—' }}</td>
           <td><span class="status" [class.inactive]="transporter.status === 'Inactive'">{{ transporter.status }}</span></td>
-          <td><p-button class="transporter-delete-button" icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" (onClick)="confirmDelete(transporter)" ariaLabel="Delete transporter"></p-button></td>
+          <td><p-button class="transporter-delete-button" icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+            (onClick)="confirmDelete(transporter)" ariaLabel="Delete transporter"></p-button></td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage"><tr><td colspan="9" class="empty-message">No transporters found.</td></tr></ng-template>

@@ -11,6 +11,7 @@ export interface VehicleRecord {
   registrationNumber: string;
   capacity: number | null;
   status: 'Active' | 'Inactive';
+  selected?: boolean; // Optional property to track selection
 }
 
 export interface VehicleResponse {

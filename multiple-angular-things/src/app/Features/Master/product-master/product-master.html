@@ -13,7 +13,7 @@
               title="Import Excel">
               <i class="pi pi-upload" aria-hidden="true"></i>
             </button>
-            <button type="button" class="excel-icon-button" 
+            <button type="button" class="excel-icon-button"
               [disabled]="!products.length" aria-label="Export products to Excel"
               title="Export Excel">
               <i class="pi pi-download" aria-hidden="true"></i>
@@ -168,7 +168,8 @@
           <td class="text-nowrap text-center">
             <p-button class="product-delete-button" icon="pi pi-trash" severity="danger"
               [rounded]="true" [text]="true"
-              (onClick)="confirmDelete(product)" [ariaLabel]="'Delete ' + product.name">
+              (onClick)="confirmDelete(product)"
+              [ariaLabel]="'Delete ' + product.name">
             </p-button>
           </td>
         </tr>

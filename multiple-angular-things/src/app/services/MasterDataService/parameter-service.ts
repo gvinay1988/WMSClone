@@ -16,6 +16,10 @@ export class ParameterService {
     return this.createRequest('parameter/service/getCountryDetails', {});
   }
 
+  findAllRoleList() {
+    return this.createRequest('parameter/service/getRoleDetails', {});
+  }
+
   saveCategoryParameterData(entityData: any) {
     return this.createRequest('parameter/service/saveCategoryDetails', entityData);
   }

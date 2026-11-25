@@ -106,6 +106,12 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./Features/Master/vehicle-by-transporter/vehicle-by-transporter')
                 .then(m => m.VehicleByTransporter)
+          },
+          {
+            path: 'stateTax',
+            loadComponent: () =>
+              import('./Features/Master/state-tax/state-tax')
+                .then(m => m.StateTax)
           }
 
         ]
@@ -125,8 +131,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./configuration/user-configuration/user-configuration')
                 .then(m => m.UserConfiguration)
+          },
+          {
+            path: 'processPermission',
+            loadComponent: () =>
+              import('./configuration/process-permission/process-permission')
+                .then(m => m.ProcessPermission)
           }
-
         ]
       }
 

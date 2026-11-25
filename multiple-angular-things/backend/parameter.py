@@ -6,6 +6,8 @@ from database import get_connection
 
 parameter_bp = Blueprint("parameter", __name__, url_prefix="/parameter")
 
+ROLE_OPTIONS = ("Admin", "Client", "User", "Super Admin")
+
 
 def initialize_parameter():
     conn = get_connection()
@@ -101,6 +103,16 @@ def get_countries():
     finally:
         cursor.close()
         conn.close()
+
+
+@parameter_bp.post("/service/getRoleDetails")
+def get_roles():
+    return respond(
+        True,
+        200,
+        "Roles fetched successfully",
+        roleParameterData=list(ROLE_OPTIONS),
+    )
 
 
 @parameter_bp.post("/service/saveCategoryDetails")

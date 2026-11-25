@@ -175,14 +175,12 @@ def _normalize_customer(payload: dict[str, Any]):
     if len(customer_id_name) > 358:
         return None, "customerIDName must be 358 characters or fewer"
 
-    # Customer Type accepts an array of strings.
-    # No fixed list of allowed customer type values is enforced.
-    customer_type = _first_value(payload, "customerType", "type")
+    customer_type = payload.get("customerType", "")
 
-    if not isinstance(customer_type, list) or not all(
-        isinstance(item, str) for item in customer_type
-    ):
-        return None, "customerType must be an array of strings"
+    if not isinstance(customer_type, str) or not customer_type.strip():
+        return None, "customerType is required"
+
+    customer_type = customer_type.strip()
 
     addresses = payload.get("addresses")
 
@@ -224,20 +222,31 @@ def _normalize_customer(payload: dict[str, Any]):
     }, None
 
 
+def _plain_customer_type(customer_type: str) -> str:
+    try:
+        legacy_value = json.loads(customer_type)
+    except json.JSONDecodeError:
+        return customer_type
+
+    if (
+        isinstance(legacy_value, list)
+        and len(legacy_value) == 1
+        and isinstance(legacy_value[0], str)
+    ):
+        return legacy_value[0]
+
+    return customer_type
+
+
 def _serialize_customer(
     customer: dict[str, Any],
     addresses: list[dict[str, Any]],
 ):
-    customer_type = customer["customerType"]
-
-    if isinstance(customer_type, str):
-        customer_type = json.loads(customer_type)
-
     return {
         "customerID": customer["customerID"],
         "customerName": customer["customerName"],
         "customerIDName": customer["customerIDName"],
-        "customerType": customer_type,
+        "customerType": _plain_customer_type(customer["customerType"]),
         "addresses": addresses,
     }
 
@@ -322,7 +331,9 @@ def findAllCustomer():
         customers = cursor.fetchall()
 
         for customer in customers:
-            customer["customerType"] = json.loads(customer["customerType"])
+            customer["customerType"] = _plain_customer_type(
+                customer["customerType"]
+            )
 
             cursor.execute("""
                 SELECT city, town, district, state, postalCode, landmark, nearbyAddress
@@ -387,7 +398,7 @@ def customers():
                     customer["customerID"],
                     customer["customerName"],
                     customer["customerIDName"],
-                    json.dumps(customer["customerType"]),
+                    customer["customerType"],
                 ),
             )
 
@@ -584,7 +595,7 @@ def customer_by_id(customer_id: str):
                 (
                     customer["customerName"],
                     customer["customerIDName"],
-                    json.dumps(customer["customerType"]),
+                    customer["customerType"],
                     customer_id,
                 ),
             )

@@ -8,17 +8,20 @@
     <input #stateImport type="file" accept=".xlsx,.xls" class="d-none" (change)="importStates($event)">
 
     <div class="state-excel-actions" aria-label="State Excel actions">
-      <button type="button" class="state-excel-button" (click)="stateImport.click()"
+      <button type="button" class="state-excel-button"
+        (click)="stateImport.click()"
         [disabled]="importing" [attr.aria-label]="importing ? 'Importing states' : 'Import states from Excel'"
         [title]="importing ? 'Importing...' : 'Import states from Excel'">
         <i class="pi" [ngClass]="importing ? 'pi-spin pi-spinner' : 'pi-upload'" aria-hidden="true"></i>
       </button>
-      <button type="button" class="state-excel-button" (click)="downloadFailureLog()"
+      <button type="button" class="state-excel-button"
+        (click)="downloadFailureLog()"
         [disabled]="!failures.length" aria-label="Download import failure log"
         title="Download import failure log">
         <i class="pi pi-file-excel" aria-hidden="true"></i>
       </button>
-      <button type="button" class="state-excel-button" (click)="exportAsXLSX()"
+      <button type="button" class="state-excel-button"
+        (click)="exportAsXLSX()"
         [disabled]="!states.length" aria-label="Download states as Excel"
         title="Download states as Excel">
         <i class="pi pi-download" aria-hidden="true"></i>
@@ -112,7 +115,8 @@
       </div>
 
       <div class="d-flex justify-content-end gap-2 mt-3">
-        <button type="button" class="btn btn-sm btn-primary" (click)="save()" [disabled]="submitting">
+        <button type="button" class="btn btn-sm btn-primary"
+          (click)="save()" [disabled]="submitting">
           {{ submitting ? 'Saving...' : editing ? 'Update State' : 'Save State' }}
         </button>
         <button type="button" class="btn btn-sm btn-secondary" (click)="clear()" [disabled]="submitting">
@@ -172,7 +176,8 @@
             <td>{{ state.status }}</td>
             <td class="text-nowrap text-center">
               <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [text]="true"
-                (onClick)="confirmDelete(state)" [ariaLabel]="'Delete ' + state.stateName">
+                (onClick)="confirmDelete(state)"
+                [ariaLabel]="'Delete ' + state.stateName">
               </p-button>
             </td>
           </tr>

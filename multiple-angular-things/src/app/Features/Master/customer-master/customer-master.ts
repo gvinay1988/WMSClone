@@ -8,23 +8,7 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TabsModule } from 'primeng/tabs';
 
-interface CustomerAddress {
-  city?: string | null;
-  town?: string | null;
-  district?: string | null;
-  state?: string | null;
-  postalCode?: string | null;
-  landmark?: string | null;
-  nearbyAddress?: string | null;
-}
 
-interface CustomerRecord {
-  customerId?: string | null;
-  customerName?: string | null;
-  customerIdName?: string | null;
-  customerType?: string | null;
-  addresses?: CustomerAddress[] | null;
-}
 
 @Component({
   selector: 'app-customer-master',
@@ -36,7 +20,8 @@ interface CustomerRecord {
 })
 export class CustomerMaster {
   customerForm!: FormGroup;
-  customerList: CustomerRecord[] = [];
+  customerList:any
+  editingCustomerId: string | null = null;
   addressRows = 5;
   customerRows = 10;
   customerSearchText = '';
@@ -80,10 +65,12 @@ constructor(
   get addressesArray() {
     return this.customerForm.get('addresses') as FormArray;
   }
-  confirmDelete(customer: CustomerRecord) {
-    if (customer.customerId) {
-      this.customerService.deleteCustomer(customer.customerId).subscribe(
+  confirmDelete(customer:any) {
+    const customerId = customer.customerID || customer.customerId;
+    if (customerId) {
+      this.customerService.deleteCustomer(customerId).subscribe(
         (response) => {
+
           console.log('Customer deleted successfully:', response);
           this.fetchAllCustomers();
         },
@@ -95,6 +82,7 @@ constructor(
   }
 clearForm() {
   this.customerForm.reset();
+  this.editingCustomerId = null;
   this.addressesArray.clear();
   this.addressesArray.push(this.addAddress());
 }
@@ -105,9 +93,21 @@ clearForm() {
     } else {
       console.log('Form is invalid');
     }
-    this.customerService.saveCustomerMaster(this.customerForm.value).subscribe(
+    const customerId = this.editingCustomerId;
+    const isUpdating = customerId !== null;
+    const saveRequest = customerId !== null
+      ? this.customerService.updateCustomerMaster(customerId, this.customerForm.value)
+      : this.customerService.saveCustomerMaster(this.customerForm.value);
+
+    saveRequest.subscribe(
       (response) => {
-        console.log('Customer saved successfully:', response);
+        if (isUpdating) {
+          console.log('Customer updated successfully:', response);
+          this.fetchAllCustomers();
+          this.clearForm();
+        } else {
+          console.log('Customer saved successfully:', response);
+        }
       },
       (error) => {
         console.error('Error saving customer:', error);
@@ -119,10 +119,7 @@ fetchAllCustomers() {
   this.customerService.findAllCustomer().subscribe(
     (response) => {
       if (response.statusCode === 200 && response.customers) {
-        this.customerList = [...response.customers];
-
-        this.cdr.detectChanges();
-
+        this.customerList = response.customers
         console.log('Fetched customers:', this.customerList);
       }
     },
@@ -131,43 +128,22 @@ fetchAllCustomers() {
     }
   );
 }
-get filteredCustomers(): CustomerRecord[] {
-  const search = this.customerSearchText.trim().toLowerCase();
-  if (!search) {
-    return this.customerList;
-  }
 
-  return this.customerList.filter(customer =>
-    [
-      customer.customerId,
-      customer.customerName,
-      customer.customerIdName,
-      customer.customerType,
-      ...(customer.addresses || []).flatMap(address => [
-        address.city,
-        address.town,
-        address.district,
-        address.state,
-        address.postalCode,
-        address.landmark,
-        address.nearbyAddress,
-      ]),
-    ].some(value => String(value ?? '').toLowerCase().includes(search))
-  );
-}
 
-edit(customer: CustomerRecord) {
+edit(customer:any) {
+  console.log(customer)
+  this.editingCustomerId = customer.customerID;
   this.customerForm.patchValue({
-    customerId: customer.customerId,
+    customerId: customer.customerID,
     customerName: customer.customerName,
-    customerIdName: customer.customerIdName,
+    customerIdName: customer.customerIDName,
     customerType: customer.customerType,
   });
-  const addressesArray = this.customerForm.get('addresses') as FormArray;
-  addressesArray.clear();
+  const addressesArrayList = this.customerForm.get('addresses') as FormArray;
+  addressesArrayList.clear();
   if (customer.addresses && customer.addresses.length > 0) {
     customer.addresses.forEach((address: any) => {
-      addressesArray.push(this.formbuilder.group({
+      addressesArrayList.push(this.formbuilder.group({
         city: address.city,
         town: address.town,
         district: address.district,

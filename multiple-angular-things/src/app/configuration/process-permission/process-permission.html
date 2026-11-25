@@ -1,0 +1,86 @@
+<main class="process-permission-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Configuration</p>
+      <h1>Process Permission</h1>
+      <p>Choose the master screens and actions available to each role.</p>
+    </div>
+  </header>
+
+  <section class="permission-panel">
+    <div class="role-picker">
+      <label for="permissionRole">Role</label>
+      <select
+        id="permissionRole"
+        class="form-select"
+        [(ngModel)]="selectedRole"
+        (ngModelChange)="onRoleChange()"
+        [disabled]="loadingRoles || roles.length === 0"
+      >
+        <option value="" disabled>Select a role</option>
+        <option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option>
+      </select>
+    </div>
+
+    <p *ngIf="loadingRoles" class="empty-state">Loading roles...</p>
+    <p *ngIf="!loadingRoles && roles.length === 0" class="empty-state">
+      No roles are available. Add a role to a user configuration first.
+    </p>
+    <p *ngIf="!loadingRoles && roles.length > 0 && !selectedRole" class="empty-state">
+      Select a role to manage its master screen permissions.
+    </p>
+
+    <div *ngIf="selectedRole" class="permission-table-scroll">
+      <table class="permission-table">
+        <thead>
+          <tr>
+            <th scope="col">Screen Name</th>
+            <th scope="col">View</th>
+            <th scope="col">Create</th>
+            <th scope="col">Update</th>
+            <th scope="col">Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loadingPermissions">
+            <td colspan="5" class="empty-state">Loading permissions...</td>
+          </tr>
+          <tr *ngFor="let permission of permissions">
+            <th scope="row">{{ permission.moduleName }}</th>
+            <td *ngFor="let action of actions">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [id]="permission.moduleKey + '-' + action"
+                [name]="permission.moduleKey + '-' + action"
+                [(ngModel)]="permission[action]"
+                (ngModelChange)="onPermissionChange(permission, action, $event)"
+                [attr.aria-label]="permission.moduleName + ' ' + action"
+                [disabled]="loadingPermissions || saving"
+              >
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-footer">
+      <p
+        *ngIf="statusMessage"
+        class="status-message"
+        [class.error]="statusIsError"
+        role="status"
+      >
+        {{ statusMessage }}
+      </p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="save()"
+        [disabled]="!selectedRole || loadingPermissions || saving || permissions.length === 0"
+      >
+        {{ saving ? 'Saving...' : 'Save Permissions' }}
+      </button>
+    </div>
+  </section>
+</main>

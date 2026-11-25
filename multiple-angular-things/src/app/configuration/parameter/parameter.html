@@ -21,6 +21,14 @@
           </div>
           <div class="col-md-12">
             <div class="form-group row">
+              <label class="col-md-3 control-label">Role</label>
+              <div class="col-md-6 role-options" aria-label="Available roles">
+                <span *ngFor="let roleName of roleList" class="role-option">{{ roleName }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group row">
               <label class="col-md-3 control-label">Category 1</label>
               <div class="col-md-6">
                 <tag-input [(ngModel)]="categoryLists[1]" [ngModelOptions]="{ standalone: true }"

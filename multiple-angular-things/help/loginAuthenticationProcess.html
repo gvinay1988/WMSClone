@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Authentication Process</title>
+    <style>
+      body { max-width: 850px; margin: 2rem auto; padding: 0 1.25rem 3rem; color: #202124; font: 16px/1.6 Arial, sans-serif; }
+      li { margin: 0.6rem 0; }
+      code { font-family: Consolas, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Login Authentication Process</h1>
+    <ul>
+      <li><strong>Login screen:</strong> <code>src/app/Features/Auth/login/login.component.ts</code> handles the form submission.</li>
+      <li>On submit, the component trims the User ID and sends <code>{ userID, password }</code> to <code>AuthService.login()</code>.</li>
+      <li><strong>Frontend login service:</strong> <code>src/app/services/auth.service.ts</code> sends <code>POST http://127.0.0.1:8000/auth/login</code>. Change its <code>apiUrl</code> value when the backend host changes.</li>
+      <li><strong>Backend login route:</strong> <code>backend/app.py</code>, endpoint <code>POST /auth/login</code>. It requires a User ID and password, looks up the user in <code>user_configurations</code>, checks the password and requires the account to be active. It also retains a legacy administrator lookup in <code>users</code>.</li>
+      <li>On success, the backend creates a signed JWT containing the user's subject, role, and expiration. Token lifetime is controlled by <code>JWT_EXPIRE_MINUTES</code> (default: 60 minutes); signing configuration uses <code>JWT_SECRET</code> and <code>JWT_ALGORITHM</code>.</li>
+      <li>The backend returns the token and user details. The frontend stores the token as <code>jwt_token</code> and the user details as <code>auth_user</code> in browser <code>sessionStorage</code>.</li>
+      <li>The login component navigates to <code>/dashboard</code> after success. On failure, it displays an invalid-credentials message and stays on the login screen.</li>
+      <li><strong>Protected routes:</strong> <code>src/app/guards/auth.guard.ts</code> protects the authenticated layout configured in <code>src/app/app.routes.ts</code>. The guard checks whether a token exists; it does not check the token's validity or expiration itself.</li>
+      <li><strong>Protected API requests:</strong> the HTTP wrapper/interceptor sends the token as a bearer header. The backend verifies it. Expired or invalid tokens can produce an HTTP <code>401</code>.</li>
+      <li><strong>Logout:</strong> the header calls <code>AuthService.logout()</code>, which removes <code>jwt_token</code> and <code>auth_user</code>, then navigates to <code>/login</code>.</li>
+      <li>Because the token is stored in <code>sessionStorage</code>, it is scoped to the current browser tab session and is not the same as a persistent "remember me" login.</li>
+    </ul>
+  </body>
+</html>

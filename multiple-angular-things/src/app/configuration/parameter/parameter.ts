@@ -40,6 +40,7 @@ export class Parameter implements OnInit {
   @Input() collapsed = false;
 
   countryList: ParameterEntry[] = [];
+  roleList: string[] = [];
   categoryLists: Record<CategoryNumber, ParameterEntry[]> = { 1: [], 2: [], 3: [] };
   deleteInfo = false;
   dashboardText = '';
@@ -59,6 +60,7 @@ export class Parameter implements OnInit {
 
   ngOnInit(): void {
     this.findAllCountryList();
+    this.findAllRoleList();
     this.findAllCategoryLists();
     this.brandingService.load();
     this.brandingService.branding$.subscribe(settings => {
@@ -188,6 +190,21 @@ export class Parameter implements OnInit {
       },
       error: (error: any) => {
         this.toastr.error(error?.error?.statusMsg || 'Could not load countries.');
+      },
+    });
+  }
+
+  private findAllRoleList(): void {
+    this.parameterService.findAllRoleList().subscribe({
+      next: (response: any) => {
+        if (response?.statusCode === 200 && Array.isArray(response.roleParameterData)) {
+          this.roleList = response.roleParameterData;
+        } else {
+          this.toastr.error(response?.statusMsg || 'Could not load roles.');
+        }
+      },
+      error: (error: any) => {
+        this.toastr.error(error?.error?.statusMsg || 'Could not load roles.');
       },
     });
   }

@@ -33,7 +33,7 @@ export class UserConfiguration {
   userConfigurations: any[] = [];
   filteredUserConfigurations: any[] = [];
   countries: any[] = [];
-  roles: any[] = [];
+  roles: { roleName: string }[] = [];
   statuss: string[] = ['Active', 'Inactive'];
   rows = 10;
   searchText = '';
@@ -51,7 +51,23 @@ export class UserConfiguration {
   ngOnInit(): void {
     this.createForm();
     this.fetchUserConfiguration();
+    this.findAllRoleList();
     this.findAllCountryList();
+  }
+
+  private findAllRoleList(): void {
+    this.parameterService.findAllRoleList().subscribe({
+      next: (response: any) => {
+        if (response?.statusCode === 200 && Array.isArray(response.roleParameterData)) {
+          this.roles = response.roleParameterData.map((roleName: string) => ({ roleName }));
+        } else {
+          this.toastr.error(response?.statusMsg || 'Could not load roles.', 'Error');
+        }
+      },
+      error: (error: any) => {
+        this.toastr.error(error?.error?.statusMsg || 'Could not load roles.', 'Error');
+      },
+    });
   }
 
   createForm(): void {

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Header Menu - End-to-End Guide</title>
+    <style>
+      body {
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1.25rem 3rem;
+        color: #202124;
+        font: 16px/1.6 Arial, sans-serif;
+      }
+
+      h1, h2 {
+        line-height: 1.25;
+      }
+
+      pre {
+        overflow-x: auto;
+        padding: 1rem;
+        background: #f3f5f7;
+        border-radius: 6px;
+      }
+
+      code {
+        font-family: Consolas, monospace;
+      }
+
+      li {
+        margin: 0.45rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Header Menu: End-to-End Guide</h1>
+
+    <ul>
+      <li><strong>Purpose:</strong> Use this guide to add, place, order, activate, and verify a header menu using the backend MySQL <code>header_menu</code> table.</li>
+      <li><strong>Document location:</strong> <code>help/menuHeader.html</code> at the project root. It is a reference file only; it is not an Angular page or a header menu item.</li>
+      <li><strong>Menu data source:</strong> The Angular header requests active menu rows from <code>POST /headerMenu/services/fetchHeaderMenu</code>. Do not add a normal menu item as hard-coded markup in the header template.</li>
+    </ul>
+
+    <h2>1. Prepare the backend and database</h2>
+    <ul>
+      <li>Start MySQL and use the database configured for the backend.</li>
+      <li>The backend reads <code>MYSQL_HOST</code>, <code>MYSQL_PORT</code>, <code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code>, and <code>MYSQL_DATABASE</code> from its environment. If not configured, the database name defaults to <code>employee_db</code>.</li>
+      <li>Start the Flask backend from the project root if it is not running:
+        <pre><code>python backend/app.py</code></pre>
+      </li>
+      <li>The backend creates <code>header_menu</code> on startup. It inserts the built-in menu only when that table is empty. Once the table has rows, new menu items must be inserted into the database; restarting the backend does not add custom rows.</li>
+      <li>Keep database credentials out of this document and out of SQL scripts that are committed to the repository.</li>
+    </ul>
+
+    <h2>2. Understand the menu fields</h2>
+    <ul>
+      <li><code>menu_name</code>: Text displayed to the user.</li>
+      <li><code>route</code>: Angular route for a clickable page. Leave it <code>NULL</code> for a dropdown heading or a non-clickable label.</li>
+      <li><code>icon_class</code>: Optional PrimeIcons class, such as <code>pi pi-box</code>. Use <code>NULL</code> for no icon.</li>
+      <li><code>parent_id</code>: <code>NULL</code> makes a top-level menu. Set this to the parent row's <code>id</code> to nest the item beneath that parent.</li>
+      <li><code>menu_order</code>: Numeric position among items with the same parent. Lower values appear first; ties are ordered by row ID.</li>
+      <li><code>placement</code>: Use <code>main</code> for a top-level item in the main header, or <code>more</code> for a top-level item in the More area. For children, follow the existing rows under the chosen parent; the parent determines their nesting.</li>
+      <li><code>menu_action</code>: Leave <code>NULL</code> for normal menus. The current special value <code>logout</code> invokes the application's logout behavior.</li>
+      <li><code>is_active</code>: Use <code>1</code> to show the row or <code>0</code> to hide it without deleting it.</li>
+    </ul>
+
+    <h2>3. Add a clickable top-level menu</h2>
+    <ul>
+      <li>Choose an unused <code>menu_order</code> for the main header or More area.</li>
+      <li>Confirm that the target route already exists in <code>src/app/app.routes.ts</code>. If it does not, first create the page/component and add an Angular route for it. A database row does not create an application page.</li>
+      <li>Check for an existing row with the same name or route to avoid adding duplicates:
+        <pre><code>SELECT id, menu_name, route, parent_id, placement, menu_order, is_active
+FROM header_menu
+WHERE menu_name = 'Inventory Reports'
+   OR route = '/reports/inventory';</code></pre>
+      </li>
+      <li>If no duplicate exists, insert the new root item. For example, to put it in the main header:
+        <pre><code>INSERT INTO header_menu
+    (menu_name, route, icon_class, parent_id, menu_order, placement, menu_action, is_active)
+VALUES
+    ('Inventory Reports', '/reports/inventory', 'pi pi-chart-bar', NULL, 20, 'main', NULL, 1);</code></pre>
+      </li>
+      <li>To put it directly in the More area instead, use <code>placement = 'more'</code> and choose an order that does not conflict with the desired position.</li>
+    </ul>
+
+    <h2>4. Add a dropdown heading and nested items</h2>
+    <ul>
+      <li>Insert a top-level heading with no route. Set its placement to <code>main</code> or <code>more</code> to choose its header group:
+        <pre><code>INSERT INTO header_menu
+    (menu_name, route, icon_class, parent_id, menu_order, placement, menu_action, is_active)
+VALUES
+    ('Reports', NULL, 'pi pi-chart-bar', NULL, 20, 'main', NULL, 1);</code></pre>
+      </li>
+      <li>Immediately after inserting the heading, capture its generated ID in the same MySQL connection:
+        <pre><code>SET @reports_menu_id = LAST_INSERT_ID();</code></pre>
+      </li>
+      <li>Insert a child row using that ID as <code>parent_id</code>. Each child route must exist in Angular:
+        <pre><code>INSERT INTO header_menu
+    (menu_name, route, icon_class, parent_id, menu_order, placement, menu_action, is_active)
+VALUES
+    ('Inventory Report', '/reports/inventory', NULL, @reports_menu_id, 1, 'main', NULL, 1),
+    ('Stock Report', '/reports/stock', NULL, @reports_menu_id, 2, 'main', NULL, 1);</code></pre>
+      </li>
+      <li>To add a child under an existing heading, look up the heading's ID and use that value as <code>parent_id</code> instead of creating a new heading:
+        <pre><code>SELECT id, menu_name, parent_id
+FROM header_menu
+WHERE menu_name = 'Masters' AND is_active = 1;</code></pre>
+      </li>
+      <li>Use <code>parent_id = NULL</code> only for roots. A child row with a valid parent is rendered inside that parent's dropdown.</li>
+    </ul>
+
+    <h2>5. Add a label that is not clickable</h2>
+    <ul>
+      <li>Insert a row with a <code>menu_name</code>, <code>route = NULL</code>, and no child rows.</li>
+      <li>The header displays it as text rather than navigating. To make it open a dropdown, add child rows that refer to its ID in <code>parent_id</code>.</li>
+    </ul>
+
+    <h2>6. Add a new application page when needed</h2>
+    <ul>
+      <li>Create the Angular component/page using the project's existing feature patterns.</li>
+      <li>Add a route for the page in <code>src/app/app.routes.ts</code>, inside the authenticated layout's child routes where appropriate.</li>
+      <li>Use the exact route path from that route as the database row's <code>route</code>, including the leading slash (for example, <code>/reports/inventory</code>).</li>
+      <li>Build and run the Angular app to confirm the route loads before adding or activating its menu row.</li>
+    </ul>
+
+    <h2>7. Verify the menu</h2>
+    <ul>
+      <li>Confirm the database row and parent relationship:
+        <pre><code>SELECT id, menu_name, route, parent_id, menu_order, placement, menu_action, is_active
+FROM header_menu
+ORDER BY parent_id, menu_order, id;</code></pre>
+      </li>
+      <li>Ensure each row to display has <code>is_active = 1</code>, the intended <code>placement</code>, and a valid parent ID or <code>NULL</code> for a root.</li>
+      <li>Ensure the backend is running, sign in to the Angular application, and refresh the page. The header fetches menu data when it initializes.</li>
+      <li>In browser Developer Tools, open the Network panel and inspect <code>POST /headerMenu/services/fetchHeaderMenu</code>. A successful response has <code>statusCode: 200</code> and a <code>menuList</code> array.</li>
+      <li>If the row is absent from <code>menuList</code>, check the selected database, <code>is_active</code>, and backend logs. If it is present but does not navigate, check that its route exactly matches an Angular route.</li>
+    </ul>
+
+    <h2>8. Change or hide a menu later</h2>
+    <ul>
+      <li>Change the display order with an update to <code>menu_order</code>; smaller values appear earlier among siblings.</li>
+      <li>Move an item beneath a different heading by changing its <code>parent_id</code> to the new heading's ID.</li>
+      <li>Change its displayed label or route by updating <code>menu_name</code> or <code>route</code>.</li>
+      <li>Hide a menu without deleting it by setting <code>is_active = 0</code>. Set it back to <code>1</code> to show it again.</li>
+      <li>Do not assign <code>menu_action = 'logout'</code> to a regular page; that value runs logout instead of navigating to the route.</li>
+    </ul>
+  </body>
+</html>

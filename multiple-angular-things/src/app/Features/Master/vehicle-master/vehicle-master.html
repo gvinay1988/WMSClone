@@ -40,7 +40,8 @@
       </div>
       <div class="form-actions">
         <button type="button" class="btn btn-sm btn-secondary clear-button" (click)="clear()">Clear</button>
-        <button type="submit" class="btn btn-sm btn-primary save-button" [disabled]="saving">
+        <button type="submit" class="btn btn-sm btn-primary save-button"
+          [disabled]="saving">
           {{ saving ? 'Saving...' : editing ? 'Update Vehicle' : 'Save Vehicle' }}
         </button>
       </div>
@@ -80,12 +81,14 @@
       <ng-template pTemplate="body" let-vehicle let-rowIndex="rowIndex">
         <tr>
           <td class="serial-number-column">{{ rowIndex + 1 }}</td>
-          <td><button type="button" class="record-link" (click)="edit(vehicle)">{{ vehicle.vehicleCode }}</button></td>
+          <td><button type="button" class="record-link"
+            (click)="edit(vehicle)">{{ vehicle.vehicleCode }}</button></td>
           <td>{{ vehicle.vehicleName }}</td><td>{{ vehicle.vehicleType }}</td>
           <td>{{ vehicle.registrationNumber }}</td><td>{{ vehicle.capacity ?? '—' }}</td>
           <td><span class="status" [class.inactive]="vehicle.status === 'Inactive'">{{ vehicle.status }}</span></td>
           <td>
-            <p-button class="vehicle-delete-button" icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" (onClick)="confirmDelete(vehicle)" ariaLabel="Delete vehicle"></p-button>
+            <p-button class="vehicle-delete-button" icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+              (onClick)="confirmDelete(vehicle)" ariaLabel="Delete vehicle"></p-button>
           </td>
         </tr>
       </ng-template>

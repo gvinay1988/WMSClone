@@ -47,7 +47,8 @@
     </div>
 
     <div class="category-group-actions">
-      <button type="button" class="btn btn-sm btn-primary" (click)="saveGroup()" [disabled]="saving">
+      <button type="button" class="btn btn-sm btn-primary"
+        (click)="saveGroup()" [disabled]="saving">
         {{ editingGroupId === null ? 'Save Group' : 'Update Group' }}
       </button>
       <button type="button" class="btn btn-sm btn-secondary" (click)="clearForm()">Clear</button>

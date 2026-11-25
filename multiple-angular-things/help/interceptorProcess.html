@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTTP Interceptor Process</title>
+    <style>
+      body { max-width: 850px; margin: 2rem auto; padding: 0 1.25rem 3rem; color: #202124; font: 16px/1.6 Arial, sans-serif; }
+      li { margin: 0.6rem 0; }
+      code { font-family: Consolas, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>HTTP Interceptor Process</h1>
+    <ul>
+      <li><strong>Registration:</strong> <code>src/app/app.config.ts</code> registers <code>authInterceptor</code> with Angular <code>provideHttpClient</code>.</li>
+      <li><strong>Interceptor file:</strong> <code>src/app/interceptors/auth.interceptor.ts</code>.</li>
+      <li>For each Angular <code>HttpClient</code> request, the interceptor reads <code>jwt_token</code> from browser <code>sessionStorage</code>.</li>
+      <li>If a token exists, the interceptor clones the request and adds <code>Authorization: Bearer &lt;token&gt;</code>. If no token exists, it sends the request without adding that header. The interceptor does not exclude the login URL.</li>
+      <li>It passes the request to the next HTTP handler. The API validates the token; the interceptor does not validate or refresh it.</li>
+      <li>If the response status is <code>400</code> or <code>401</code>, the interceptor removes <code>jwt_token</code> and <code>auth_user</code> from session storage, navigates to <code>/server-error</code>, and rethrows the HTTP error.</li>
+      <li>Other HTTP error statuses are rethrown without that storage cleanup/navigation.</li>
+      <li><strong>Existing API wrapper:</strong> <code>src/app/Features/Auth/http-service.ts</code> also adds the bearer header itself for its REST requests. Most feature services call this wrapper.</li>
+      <li><strong>Login exception:</strong> <code>src/app/services/auth.service.ts</code> calls <code>HttpClient</code> directly for login, rather than using <code>HttpService</code>. The interceptor still processes that request.</li>
+      <li><strong>Backend token check:</strong> protected backend endpoints decode the bearer token using <code>JWT_SECRET</code> and <code>JWT_ALGORITHM</code>. Configure secrets in the environment; do not put real secrets in source files or help documents.</li>
+    </ul>
+  </body>
+</html>
