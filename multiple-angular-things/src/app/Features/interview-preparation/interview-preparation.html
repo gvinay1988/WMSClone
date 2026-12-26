@@ -1,0 +1,163 @@
+<main class="interview-preparation-page">
+  <p-confirmDialog styleClass="interview-delete-confirm-dialog"></p-confirmDialog>
+
+  <section class="topic-panel" aria-labelledby="topicsHeading">
+    <h1 id="topicsHeading" class="section-title">Interview Topics</h1>
+    <form class="topic-entry-form" [formGroup]="topicForm" (ngSubmit)="saveTopic()">
+      <div class="topic-entry-fields">
+        <div class="form-field technology-field">
+          <label for="topicTechnology">Technology</label>
+          <ng-select id="topicTechnology" name="topicTechnology" [items]="technologies"
+            formControlName="technology" [clearable]="false" [searchable]="false" appendTo="body">
+          </ng-select>
+        </div>
+        <div class="form-field topic-name-field">
+          <label for="topicName">Topic name to be added</label>
+          <input id="topicName" name="topicName" type="text" class="form-control"
+            formControlName="topicName" placeholder="Enter a topic name" maxlength="120">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-sm btn-primary" [disabled]="topicForm.invalid">
+          Save Topic
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary" (click)="clearTopic()">Clear</button>
+      </div>
+    </form>
+
+    <div class="topic-list" aria-live="polite">
+      <span class="topic-list-label">Topics for {{ topicForm.controls.technology.value }}:</span>
+      <span *ngFor="let topic of technologyTopics" class="topic-chip">{{ topic }}</span>
+      <span *ngIf="!technologyTopics.length" class="no-topics">No topics added yet.</span>
+    </div>
+  </section>
+
+  <section class="study-panel" aria-labelledby="studyHeading">
+    <h2 id="studyHeading" class="section-title">
+      {{ editingEntryId === null ? 'Add Daily Study' : 'Edit Daily Study' }}
+    </h2>
+    <form class="study-entry-form" [formGroup]="studyForm" (ngSubmit)="saveEntry()">
+      <div class="form-field technology-field">
+        <label for="entryTechnology">Technology</label>
+        <ng-select id="entryTechnology" name="entryTechnology" [items]="technologies"
+          formControlName="technology" (change)="onEntryTechnologyChange()"
+          [clearable]="false" [searchable]="false" appendTo="body">
+        </ng-select>
+      </div>
+
+      <div class="form-field topic-select-field">
+        <label for="entryTopic">Topic</label>
+        <ng-select id="entryTopic" name="entryTopic" [items]="availableTopics"
+          formControlName="topic" placeholder="Select a topic"
+          [clearable]="true" [searchable]="true" appendTo="body">
+        </ng-select>
+      </div>
+
+      <div class="form-field day-field">
+        <label for="entryDay">Day</label>
+        <ng-select id="entryDay" name="entryDay" [items]="weekdays"
+          formControlName="day" placeholder="Select a day"
+          [clearable]="true" [searchable]="false" appendTo="body">
+        </ng-select>
+      </div>
+
+      <div class="form-field date-field">
+        <label for="entryDate">Date</label>
+        <input id="entryDate" name="date" type="date" class="form-control" formControlName="date">
+      </div>
+
+      <div class="form-field notes-field">
+        <label for="studiedNotes">What I studied</label>
+        <textarea id="studiedNotes" name="studiedNotes" class="form-control"
+          formControlName="notes" rows="2" maxlength="2000"
+          placeholder="Describe what you studied"></textarea>
+      </div>
+
+      <div class="form-actions study-actions">
+        <button type="submit" class="btn btn-sm btn-primary">
+          {{ editingEntryId === null ? 'Save' : 'Update' }}
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary" (click)="clearEntry()">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="study-list-panel" aria-labelledby="studyListHeading">
+    <h2 id="studyListHeading" class="section-title">Study Log</h2>
+    <div class="technology-filter">
+      <label for="technologyFilter">Show technology</label>
+      <ng-select id="technologyFilter" [items]="technologies"
+        [formControl]="technologyFilter" (change)="studyTable.first = 0"
+        [clearable]="false" [searchable]="false" appendTo="body">
+      </ng-select>
+    </div>
+
+    <div class="table-toolbar">
+      <div class="entries-section">
+        <label for="studyRows">Show entries</label>
+        <ng-select id="studyRows" [items]="rowOptions" [formControl]="rows"
+          [clearable]="false" [searchable]="false" appendTo="body"
+          (change)="studyTable.first = 0">
+        </ng-select>
+      </div>
+      <div class="search-section">
+        <label for="studySearch">Search</label>
+        <input id="studySearch" type="search" class="form-control form-control-sm"
+          [formControl]="searchText" placeholder="Search study logs">
+      </div>
+    </div>
+
+    <p-table #studyTable [value]="filteredEntries" [paginator]="true" [rows]="rows.value"
+      paginatorPosition="bottom" paginatorStyleClass="study-table-paginator"
+      responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>S.No</th>
+          <th pSortableColumn="technology">Technology<p-sortIcon field="technology"></p-sortIcon></th>
+          <th pSortableColumn="topic">Topic<p-sortIcon field="topic"></p-sortIcon></th>
+          <th pSortableColumn="day">Day<p-sortIcon field="day"></p-sortIcon></th>
+          <th pSortableColumn="date">Date<p-sortIcon field="date"></p-sortIcon></th>
+          <th pSortableColumn="notes">What I Studied<p-sortIcon field="notes"></p-sortIcon></th>
+          <th aria-label="Study log actions">Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-entry let-rowIndex="rowIndex">
+        <tr>
+          <td>{{ rowIndex + 1 }}</td>
+          <td>{{ entry.technology }}</td>
+          <td>{{ entry.topic }}</td>
+          <td>{{ entry.day }}</td>
+          <td>{{ entry.date }}</td>
+          <td class="study-notes-cell">{{ entry.notes }}</td>
+          <td class="text-nowrap text-center">
+            <p-button class="study-edit-button" icon="pi pi-pencil" severity="info"
+              [rounded]="true" [text]="true" (onClick)="editEntry(entry)"
+              [ariaLabel]="'Edit ' + entry.day + ' study log for ' + entry.topic">
+            </p-button>
+            <p-button class="study-delete-button" icon="pi pi-trash" severity="danger"
+              [rounded]="true" [text]="true" (onClick)="confirmDelete(entry)"
+              [ariaLabel]="'Delete ' + entry.day + ' study log for ' + entry.topic">
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="text-center">No study logs found for {{ technologyFilter.value }}.</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="paginatorleft">
+        <span class="study-entries-slot">
+          Showing {{ studyTable.totalRecords ? (studyTable.first ?? 0) + 1 : 0 }}
+          to {{ studyTable.totalRecords
+            ? ((studyTable.first ?? 0) + (studyTable.rows ?? rows.value) < studyTable.totalRecords
+              ? (studyTable.first ?? 0) + (studyTable.rows ?? rows.value)
+              : studyTable.totalRecords)
+            : 0 }}
+          of {{ studyTable.totalRecords }} records
+        </span>
+      </ng-template>
+    </p-table>
+  </section>
+</main>

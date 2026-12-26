@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview Preparation - Code Guide</title>
+  <style>
+    body {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 18px;
+      color: #263238;
+      font: 16px/1.6 Arial, sans-serif;
+    }
+
+    h1, h2, h3 {
+      color: #174b70;
+    }
+
+    section {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border: 1px solid #dce5eb;
+      border-radius: 8px;
+    }
+
+    li {
+      margin: 10px 0;
+    }
+
+    code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #f0f4f7;
+      color: #193b54;
+    }
+
+    .hindi {
+      display: block;
+      color: #52616b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Interview Preparation — Code Explanation</h1>
+  <p>
+    This guide explains how the Angular page talks to the Flask API and saves study logs.
+    इस guide में बताया है कि Angular page, Flask API से कैसे जुड़ता है और study logs कैसे save होते हैं।
+  </p>
+
+  <section>
+    <h2>1. Angular component: <code>interview-preparation.ts</code></h2>
+
+    <h3>Imports and component setup</h3>
+    <ul>
+      <li>
+        <code>ReactiveFormsModule</code>, <code>FormGroup</code>, and <code>FormControl</code>
+        build the topic and study forms. The component uses TypeScript type aliases, not interfaces,
+        and the template does not use <code>ngModel</code>.
+        <span class="hindi"><code>FormGroup</code> और <code>FormControl</code> दोनों forms संभालते हैं। Type aliases हैं, interface नहीं; <code>ngModel</code> use नहीं होता।</span>
+      </li>
+      <li>
+        <code>NgSelectModule</code> provides the dropdowns; <code>TableModule</code> provides the
+        sortable and paginated table; <code>ConfirmDialogModule</code> confirms deletes.
+        <span class="hindi">Dropdown, table और delete confirmation के लिए ये PrimeNG/ng-select modules हैं।</span>
+      </li>
+      <li>
+        <code>InterviewTechnology</code>, <code>InterviewWeekday</code>, and <code>StudyEntry</code>
+        are TypeScript types describing allowed values and a saved row.
+        <span class="hindi">ये types technology, weekday और एक study-log row का data shape बताते हैं।</span>
+      </li>
+    </ul>
+
+    <h3>Controls and page data</h3>
+    <ul>
+      <li>
+        <code>topicForm</code> contains the topic technology and name. <code>studyForm</code>
+        contains technology, topic, day, date, and notes. Table search/filter controls are separate.
+        <span class="hindi"><code>topicForm</code> topic जोड़ता है। <code>studyForm</code> में technology, topic, day, date और notes हैं।</span>
+      </li>
+      <li>
+        <code>technologyFilter</code>, <code>searchText</code>, and <code>rows</code> control
+        the table filter, search, and page size.
+        <span class="hindi">ये controls table में technology filter, search और एक page पर दिखने वाली rows संभालते हैं।</span>
+      </li>
+      <li>
+        <code>topicsByTechnology</code> holds topic names separately for each technology.
+        <code>entries</code> holds the logs currently loaded from the backend.
+        <span class="hindi">Topics technology के हिसाब से अलग रहते हैं; <code>entries</code> में backend से आए logs रहते हैं।</span>
+      </li>
+    </ul>
+
+    <h3>Main methods</h3>
+    <ul>
+      <li>
+        <code>ngOnInit()</code> calls <code>loadData()</code>. The browser check avoids calling the
+        authenticated API during server-side rendering.
+        <span class="hindi"><code>ngOnInit()</code> page खुलते ही data load करता है; browser check SSR में API call रोकता है।</span>
+      </li>
+      <li>
+        <code>availableTopics</code> returns topics for the selected study technology;
+        <code>technologyTopics</code> returns topics for the topic selector.
+        <span class="hindi">ये getters चुनी हुई technology के topics dropdown/list में दिखाते हैं।</span>
+      </li>
+      <li>
+        <code>filteredEntries</code> keeps only rows for the selected technology and applies
+        the text search.
+        <span class="hindi">यह पहले technology से rows छांटता है, फिर search text मिलाता है।</span>
+      </li>
+      <li>
+        <code>saveTopic()</code> marks the form as touched, checks it, reads
+        <code>topicForm.getRawValue()</code>, and sends that object as the API payload. On success
+        it updates the topic list.
+        <span class="hindi">यह form validate करता है, <code>getRawValue()</code> से payload बनाकर API को भेजता है और success पर topic list update करता है।</span>
+      </li>
+      <li>
+        <code>saveEntry()</code> validates <code>studyForm</code>, reads its values with
+        <code>getRawValue()</code>, and sends them as the API payload. If
+        <code>editingEntryId</code> is empty it creates a row; otherwise the ID is included to update it.
+        <span class="hindi">यह <code>studyForm</code> validate करके उसका data API payload बनाता है। ID न हो तो नया log, ID हो तो वही log update होता है।</span>
+      </li>
+      <li>
+        <code>editEntry()</code> copies a table row into the controls. <code>clearEntry()</code>
+        resets them. <code>confirmDelete()</code> asks for confirmation before calling delete.
+        <span class="hindi">Edit row की values form में भरता है, Clear controls reset करता है और Delete पहले confirmation मांगता है।</span>
+      </li>
+      <li>
+        <code>loadData()</code> calls the API and fills the topic lists and table rows.
+        API failures and validation messages are shown with Toastr.
+        <span class="hindi">यह backend से topics/logs लाता है; errors और messages Toastr में दिखते हैं।</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Angular template: <code>interview-preparation.html</code></h2>
+    <ul>
+      <li>
+        The first <code>&lt;form&gt;</code> uses <code>[formGroup]="topicForm"</code> and
+        <code>formControlName</code> for its technology and topic fields. Submit calls
+        <code>saveTopic()</code>; Clear resets the group.
+        <span class="hindi">पहला form <code>topicForm</code> group से जुड़ा है। Submit पर data API को जाता है और Clear group reset करता है।</span>
+      </li>
+      <li>
+        The “Add Daily Study” <code>&lt;form&gt;</code> uses <code>[formGroup]="studyForm"</code>.
+        Its inputs use <code>formControlName</code>. Changing technology clears the topic selection.
+        <span class="hindi">Daily Study form <code>studyForm</code> से जुड़ा है और सभी fields <code>formControlName</code> use करते हैं।</span>
+      </li>
+      <li>
+        Submit calls <code>saveEntry()</code>; Clear resets the study form. The same form sends
+        create and update payloads.
+        <span class="hindi">Submit पर <code>saveEntry()</code> चलता है। वही form नया record और edited record दोनों API को भेजता है।</span>
+      </li>
+      <li>
+        The study table has a technology dropdown, search box, page-size dropdown, sortable
+        columns, and Edit/Delete buttons. The Date column displays the saved study date.
+        <span class="hindi">नीचे table में technology filter, search, sorting, pagination और Edit/Delete actions हैं। Date column saved तारीख दिखाता है।</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Angular API service: <code>interview-preparation.service.ts</code></h2>
+    <ul>
+      <li>
+        The service creates POST requests with <code>HttpReq</code>; the existing
+        <code>HttpService</code> adds the bearer token.
+        <span class="hindi">Service POST request बनाती है और existing <code>HttpService</code> login token जोड़ता है।</span>
+      </li>
+      <li>
+        <code>saveTopic(payload)</code> and <code>saveEntry(payload)</code> pass the form data
+        objects to Flask. <code>fetchData()</code> and <code>deleteEntry(id)</code> load and remove rows.
+        <span class="hindi"><code>saveTopic(payload)</code> और <code>saveEntry(payload)</code> form का data भेजते हैं; बाकी methods load/delete करते हैं।</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Flask backend: <code>backend/interviewPreparation.py</code></h2>
+
+    <h3>Setup and helpers</h3>
+    <ul>
+      <li>
+        <code>TECHNOLOGIES</code> and <code>WEEKDAYS</code> are accepted values. The initializer
+        creates <code>interview_preparation_topics</code> and <code>interview_study_logs</code>.
+        <span class="hindi">ये constants allowed values तय करते हैं। Initializer दोनों MySQL tables बनाता है।</span>
+      </li>
+      <li>
+        <code>interview_study_logs.study_date</code> is a MySQL <code>DATE</code> column.
+        Each table row also has a <code>user_id</code>, so queries only use the logged-in user's data.
+        <span class="hindi"><code>study_date</code> में तारीख save होती है। <code>user_id</code> से हर user का data अलग रहता है।</span>
+      </li>
+      <li>
+        <code>_current_user()</code> validates the bearer token; <code>_close()</code> closes
+        database resources after a request.
+        <span class="hindi"><code>_current_user()</code> token check करता है और <code>_close()</code> DB resources बंद करता है।</span>
+      </li>
+    </ul>
+
+    <h3>Routes</h3>
+    <ul>
+      <li>
+        <code>fetchData</code> returns the current user's topics and study rows. MySQL dates are
+        converted to <code>YYYY-MM-DD</code> strings for Angular.
+        <span class="hindi">यह route current user का data देता है और DATE को Angular के लिए ISO string बनाता है।</span>
+      </li>
+      <li>
+        <code>saveTopic</code> checks technology and topic name, prevents duplicates, then inserts
+        the topic for that user.
+        <span class="hindi">यह technology/topic validate करता है, duplicate रोकता है और topic insert करता है।</span>
+      </li>
+      <li>
+        <code>saveStudyEntry</code> validates technology, topic, weekday, date, and notes. Without
+        an ID it inserts; with an ID it updates only that user's row.
+        <span class="hindi">यह सारी fields validate करता है। ID नहीं हो तो insert, ID हो तो उसी user का record update होता है।</span>
+      </li>
+      <li>
+        <code>deleteStudyEntry</code> deletes a row by ID and current user, so another user's row
+        cannot be deleted through this route.
+        <span class="hindi">यह ID और current user दोनों से delete करता है; दूसरे user का record delete नहीं हो सकता।</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. Backend registration: <code>backend/app.py</code></h2>
+    <p>
+      It imports <code>initialize_interview_preparation</code> and
+      <code>interview_preparation_bp</code>, initializes the tables at startup, and registers the
+      blueprint so Flask exposes the routes.
+      <span class="hindi">App startup पर tables initialize होती हैं और blueprint register होने से Flask API routes उपलब्ध होते हैं।</span>
+    </p>
+    <p>
+      Old topics/logs saved only in browser storage are not automatically migrated to MySQL.
+      पहले browser में ही save हुआ data MySQL में अपने-आप transfer नहीं होता।
+    </p>
+  </section>
+</body>
+</html>

@@ -14,6 +14,7 @@ import { AuthService } from '../../../services/auth.service';
 export class LoginComponent {
   readonly userID = signal('');
   readonly password = signal('');
+  readonly showPassword = signal(false);
   readonly rememberMe = signal(false);
   readonly isSubmitting = signal(false);
   readonly loginError = signal('');
@@ -22,6 +23,10 @@ export class LoginComponent {
     private readonly router: Router,
     private readonly authService: AuthService
   ) {}
+
+  togglePasswordVisibility(): void {
+    this.showPassword.update(visible => !visible);
+  }
 
   onSubmit(): void {
     this.isSubmitting.set(true);

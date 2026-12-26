@@ -32,6 +32,10 @@ from processPermission import (
     process_permission_bp,
 )
 from headerMenu import header_menu_bp, initialize_header_menu
+from interviewPreparation import (
+    initialize_interview_preparation,
+    interview_preparation_bp,
+)
 
 app = Flask(__name__)
 
@@ -91,6 +95,7 @@ initialize_warehouse_master()
 initialize_organization_master()
 initialize_process_permissions()
 initialize_header_menu()
+initialize_interview_preparation()
 
 app.register_blueprint(supplier_bp)
 app.register_blueprint(user_configuration_bp)
@@ -108,6 +113,7 @@ app.register_blueprint(warehouse_master_bp)
 app.register_blueprint(organization_master_bp)
 app.register_blueprint(process_permission_bp)
 app.register_blueprint(header_menu_bp)
+app.register_blueprint(interview_preparation_bp)
 
 
 def create_access_token(subject: str, role: str) -> str:

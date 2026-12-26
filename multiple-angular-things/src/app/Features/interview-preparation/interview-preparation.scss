@@ -1,0 +1,270 @@
+.interview-preparation-page {
+  min-height: calc(100vh - 58px);
+  padding: 20px;
+  color: #495057;
+  background: #f8fafc;
+}
+
+.topic-panel,
+.study-panel,
+.study-list-panel {
+  padding: 22px;
+  border: 1px solid #dcdfe3;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.study-panel,
+.study-list-panel {
+  margin-top: 20px;
+}
+
+.section-title {
+  margin: 0 0 16px;
+  color: #495057;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.topic-entry-form {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topic-entry-fields {
+  display: grid;
+  width: min(760px, 100%);
+  grid-template-columns: minmax(150px, 0.6fr) minmax(250px, 1.4fr);
+  gap: 16px;
+}
+
+.study-entry-form {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(140px, 1fr)
+    minmax(120px, 0.8fr) minmax(145px, 0.8fr) minmax(220px, 2fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.form-field {
+  min-width: 0;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #495057;
+  font-size: 13px;
+}
+
+.form-field .form-control {
+  min-height: 38px;
+  border-color: #dcdfe3;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.form-field textarea.form-control {
+  min-height: 62px;
+  resize: vertical;
+}
+
+.form-field .form-control:focus {
+  border-color: #1fc8c8;
+  box-shadow: 0 0 0 2px rgba(31, 200, 200, 0.15);
+}
+
+.topic-panel ::ng-deep .ng-select .ng-select-container,
+.study-panel ::ng-deep .ng-select .ng-select-container,
+.technology-filter ::ng-deep .ng-select .ng-select-container {
+  min-height: 38px;
+  border-color: #dcdfe3;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.topic-panel ::ng-deep .ng-select.ng-select-focused .ng-select-container,
+.study-panel ::ng-deep .ng-select.ng-select-focused .ng-select-container,
+.technology-filter ::ng-deep .ng-select.ng-select-focused .ng-select-container {
+  border-color: #1fc8c8;
+  box-shadow: 0 0 0 2px rgba(31, 200, 200, 0.15);
+}
+
+.topic-panel ::ng-deep .ng-dropdown-panel,
+.study-panel ::ng-deep .ng-dropdown-panel,
+.technology-filter ::ng-deep .ng-dropdown-panel {
+  z-index: 1100;
+}
+
+.form-actions {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.topic-list-label,
+.no-topics {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.topic-chip {
+  padding: 4px 9px;
+  border: 1px solid #d8e6f5;
+  border-radius: 14px;
+  background: #f3f8fd;
+  color: #355b82;
+  font-size: 12px;
+}
+
+.technology-filter {
+  display: flex;
+  width: min(320px, 100%);
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 18px;
+}
+
+.technology-filter label {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.technology-filter ng-select {
+  flex: 1;
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.entries-section,
+.search-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.entries-section label,
+.search-section label {
+  margin: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.entries-section ng-select {
+  width: 75px;
+}
+
+.search-section {
+  margin-left: auto;
+}
+
+.search-section input {
+  width: 190px;
+}
+
+.study-notes-cell {
+  min-width: 240px;
+  max-width: 520px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.study-list-panel ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.study-list-panel ::ng-deep .study-table-paginator {
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.study-list-panel ::ng-deep .study-table-paginator .study-entries-slot {
+  margin-right: auto;
+}
+
+.study-list-panel ::ng-deep .study-edit-button {
+  color: #6ea8d7 !important;
+}
+
+.study-list-panel ::ng-deep .study-edit-button:hover {
+  background: #eff7ff !important;
+}
+
+.study-list-panel ::ng-deep .study-delete-button {
+  color: #e6a0b5 !important;
+}
+
+.study-list-panel ::ng-deep .study-delete-button:hover {
+  background: #fff0f5 !important;
+  color: #d87998 !important;
+}
+
+@media (max-width: 1100px) {
+  .study-entry-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .interview-preparation-page {
+    padding: 12px;
+  }
+
+  .topic-panel,
+  .study-panel,
+  .study-list-panel {
+    padding: 16px;
+  }
+
+  .topic-entry-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topic-entry-fields,
+  .study-entry-form {
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  .study-actions {
+    grid-column: auto;
+  }
+
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-section {
+    margin-left: 0;
+  }
+
+  .search-section input {
+    width: 100%;
+  }
+}

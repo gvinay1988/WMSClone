@@ -38,6 +38,13 @@ export const routes: Routes = [
       },
 
       {
+        path: 'interview-preparation',
+        loadComponent: () =>
+          import('./Features/interview-preparation/interview-preparation')
+            .then(m => m.InterviewPreparation)
+      },
+
+      {
         path: 'master',
         children: [
 

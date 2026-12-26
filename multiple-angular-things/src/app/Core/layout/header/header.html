@@ -22,6 +22,12 @@
         <ng-container
           *ngTemplateOutlet="menuItems; context: { $implicit: mainMenus, depth: 0 }"
         ></ng-container>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/interview-preparation">
+            <i class="pi pi-book nav-icon"></i>
+            Interview Preparation
+          </a>
+        </li>
       </ul>
 
       <ul class="navbar-nav ms-auto">
